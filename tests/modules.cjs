@@ -1,11 +1,25 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
-const form={callbacks:{},addEventListener(event,cb){this.callbacks[event]=cb}},out={innerHTML:'',textContent:''},main={innerHTML:'',querySelector:s=>s==='form'?form:out},nav={innerHTML:'',querySelectorAll:()=>Array.from({length:14},()=>({setAttribute(){},removeAttribute(){}}))};
-let choice;const loc={hash:'#p09'};const ctx={document:{querySelector:s=>s==='#nav'?nav:s==='#module'?main:{focus(){}}},location:loc,addEventListener(){},FormData:class {get(){return choice;}}};vm.createContext(ctx);vm.runInContext(fs.readFileSync('app.js','utf8'),ctx);
-assert.deepEqual([...nav.innerHTML.matchAll(/href="#(p\d\d)"/g)].map(m=>m[1]),['p01','p02','p03','p04','p05','p06','p07','p09','p10','p11','p12','p13','p14','p15']);
-assert.doesNotMatch(nav.innerHTML,/UTS|UAS|Pertemuan (8|16)</);
-const titles=['Pengantar Digitalisasi dan Smart Tourism','Ekosistem Smart Tourism dan Smart Destination','Platform Digital dalam Pariwisata','Big Data dan Tourism Analytics','IoT dan Infrastruktur Smart Tourism','Transformasi Digital dalam Bisnis Pariwisata','Artificial Intelligence dalam Pariwisata'];
-let count=0;
-for(const p of [1,2,3,4,5,6,7,9,10,11,12,13,14,15]){loc.hash='#p'+String(p).padStart(2,'0');vm.runInContext('render()',ctx);assert.match(main.innerHTML,new RegExp('PERTEMUAN '+p));if(p<=7)assert(main.innerHTML.includes('<h2>'+titles[p-1]+'</h2>'));let choices=[...main.innerHTML.matchAll(/name="choice" value="([^"]+)"/g)].map(m=>m[1]);assert(choices.length>=2);const results=[];for(choice of choices){form.callbacks.submit({preventDefault(){}});assert.match(out.innerHTML,/<strong>.+<\/strong>/);results.push(out.innerHTML);count++;}assert.equal(new Set(results).size,choices.length);form.callbacks.reset();assert.equal(out.textContent,'');}
-assert.equal(count,31);
-for(const hash of ['', '#p08', '#p99']){loc.hash=hash;vm.runInContext('render()',ctx);assert.match(main.innerHTML,/PERTEMUAN 9 \/ SIMULASI/);}
-console.log('14 deep links, 31 decision branches, reset, and fallback pass.');
+const javascript=fs.readFileSync('app.js','utf8');
+const specs=vm.runInNewContext(javascript+'\nmodules');
+assert.deepEqual(Array.from(specs,({n})=>n),[1,2,3,4,5,6,7,9,10,11,12,13,14,15]);
+assert.doesNotMatch(javascript,/Uji pilihan|type="radio"|kuis|jawaban|benar\/salah/i);
+for(const spec of specs){
+ assert(spec.controls.length>=1,spec.title);
+ const first=Array.from(spec.controls,c=>c.options?.[0]??c.initial);
+ const before=JSON.stringify(spec.preview(first));
+ for(let i=0;i<spec.controls.length;i++){
+  const c=spec.controls[i], alternate=first.slice();
+  alternate[i]=c.options?.[1]??c.min;
+  const result=spec.preview(alternate);
+  assert(result[0]&&result[1].length>=2,spec.title);
+  assert.notEqual(JSON.stringify(result),before,spec.title+' updates when '+c.label+' changes');
+ }
+}
+const preview=(n,values)=>Object.fromEntries(specs.find(x=>x.n===n).preview(values)[1]);
+assert.equal(preview(3,[12,10])['Total setelah biaya kanal'],'Rp4.000.000');
+assert.equal(preview(4,['Semua Sabtu']).Median,'31 orang');
+assert.equal(preview(9,[0])['Posisi teratas'],'Destinasi A');
+assert.equal(preview(9,[100])['Posisi teratas'],'Destinasi B');
+assert.equal(preview(14,['Jaringan putus · tanpa cache'])['Jam buka'],'Belum tersedia');
+assert.equal(preview(15,[92,'Data jadwal salah'])['Status rilis'],'Tunda peluncuran');
+console.log('14 operational demos: every control changes preview; six key output checks pass.');

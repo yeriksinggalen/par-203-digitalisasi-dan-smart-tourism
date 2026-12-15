@@ -1,35 +1,138 @@
 'use strict';
+
+const select=(label,options)=>({label,options});
+const range=(label,min,max,initial,unit='')=>({label,min,max,initial,unit});
+const rupiah=n=>'Rp'+n.toLocaleString('id-ID');
+const demo=(n,title,description,controls,preview)=>({n,title,description,controls,preview});
 const modules=[
- ['Benchmark destinasi','Bandingkan dua destinasi fiktif. Skor kesiapan koneksi dan aksesibilitas berkisar 0–100; makin tinggi makin baik.','Prioritas pembobotan',[['Aksesibilitas (70%)','access'],['Koneksi (70%)','signal']],v=>{
- const a=v==='access'?58:78,b=v==='access'?74:66;
- return [a>b?'Destinasi A unggul':'Destinasi B unggul',`A: ${a}/100, B: ${b}/100. Hasil berubah ketika bobot berubah. Untuk keputusan nyata, dokumentasikan cara mengukur kedua indikator dan pilih bobot bersama warga.`];
- },'<table><caption>Bukti awal · simulasi</caption><thead><tr><th>Destinasi</th><th>Koneksi</th><th>Aksesibilitas</th></tr></thead><tbody><tr><th scope="row">A</th><td>93</td><td>43</td></tr><tr><th scope="row">B</th><td>60</td><td>80</td></tr></tbody></table>'],
- ['Pengalaman AR dan VR','Sebuah museum ingin mengenalkan bangunan bersejarah kepada pengunjung di lokasi dan pengunjung jarak jauh.','Siapa pengguna pertama yang akan dilayani?',[['Pengunjung di lokasi','ar'],['Pengunjung jarak jauh','vr']],v=>v==='ar'?['Uji AR berbasis penanda','Objek digital dapat menambah konteks artefak di lokasi. Sediakan penjelasan teks dan foto jika kamera atau perangkat tidak mendukung. Uji pemahaman pengunjung, bukan sekadar durasi penggunaan.']:['Uji tur virtual 360°','Tur jarak jauh membantu akses tanpa kunjungan fisik. Berikan versi gambar dan teks untuk koneksi lambat atau pengunjung sensitif mual. Bandingkan tingkat penyelesaian tugas.']],
- ['Privasi dan inklusivitas','Pengelola ingin mengetahui waktu ramai untuk mengatur jadwal kunjungan. Sistem tidak memerlukan identitas pengunjung.','Cara mengumpulkan data',[['Simpan jejak lokasi setiap perangkat','trace'],['Hitung kunjungan secara agregat per jam','aggregate']],v=>v==='trace'?['Pengumpulan melebihi kebutuhan','Jejak perangkat menambah risiko pelacakan, padahal tujuan hanya menghitung kepadatan. Ganti dengan hitungan agregat, batasi retensi, dan jelaskan praktiknya.']:['Data sesuai tujuan','Hitungan agregat menghindari penyimpanan jejak individual. Cek risiko bila pengunjung sangat sedikit, tetapkan retensi, dan sediakan opsi layanan tanpa ponsel.']],
- ['Identifikasi masalah dan kebutuhan','Tim mencatat hambatan dalam perjalanan pengunjung. Angka adalah jumlah kejadian fiktif pada satu observasi, bukan prevalensi populasi.','Bukti mana yang akan ditindaklanjuti?',[['18 pengunjung tidak melihat perubahan jam buka','hours'],['11 pengunjung bingung mencari jalur tanpa tangga','route'],['9 pengunjung gagal memuat peta','offline']],v=>({hours:['Rumusan kebutuhan: informasi pra-kunjungan','Pengunjung perlu mengetahui jam yang mutakhir sebelum berangkat. Verifikasi dengan catatan perubahan dan wawancara pengelola.'],route:['Rumusan kebutuhan: akses fisik','Pengunjung perlu mengetahui jalur tanpa tangga sebelum memilih rute. Cek lintasan bersama pengguna mobilitas terbatas.'],offline:['Rumusan kebutuhan: akses informasi saat koneksi lemah','Pengunjung perlu petunjuk navigasi meski sinyal buruk. Uji unduhan ringan dan papan arah sebagai pilihan non-digital.']}[v])],
- ['Perancangan solusi','Wisatawan sering mendapati loket tutup karena jadwal di kanal digital tidak diperbarui. Waktu tim hanya dua minggu.','Pilih ruang lingkup rilis pertama',[['Notifikasi dan jadwal tervalidasi','schedule'],['Peta 3D dan akun anggota','map']],v=>v==='schedule'?['Solusi menyasar hambatan','Alur depan: wisatawan memeriksa jadwal. Alur belakang: petugas memperbarui perubahan dan sistem mencantumkan waktu pembaruan. Uji ketepatan informasi sebelum menambah fitur.']:['Fitur belum menyelesaikan masalah','Peta 3D dan akun tidak membuat jam lebih akurat. Susun ulang prioritas: ubah proses pembaruan jadwal, tunjuk petugas yang bertanggung jawab, kemudian uji kebutuhan tambahan.']],
- ['Prototipe dan arsitektur','Prototipe menampilkan jam dan akses suatu destinasi. Uji bagaimana antarmuka bereaksi ketika perangkat tidak dapat menghubungi server.','Pilih kondisi pengujian',[['Server tersedia','ok'],['Jaringan putus, cache berumur 2 hari','lost'],['Tidak ada cache','empty']],v=>({ok:['Tampilan jam terverifikasi','08.00–16.00 · diperbarui hari ini. Alur data: petugas → sumber jadwal → antarmuka.'],lost:['Tampilan data belum mutakhir','08.00–16.00 · tersimpan dua hari lalu. Tunjukkan bahwa jam bisa berubah dan sediakan jalur konfirmasi.'],empty:['Tampilan tanpa data','Jam belum tersedia. Tampilkan pesan yang jelas dan cara memeriksa alternatif, bukan jam rekaan.']}[v])],
- ['Evaluasi dan implementasi','Pilot layanan jadwal sudah dilakukan. Ukuran keberhasilan dan ambang adalah contoh pembelajaran, bukan standar resmi.','Pilih hasil pilot yang akan dievaluasi',[['Penyelesaian 92% · tanpa kendala akses mayor','scale'],['Penyelesaian 86% · jalur pembaca layar gagal','fix'],['Penyelesaian 54% · data jadwal salah','hold']],v=>({scale:['Perluas bertahap','Pantau ketepatan jadwal, penyelesaian tugas, dan beban petugas. Periksa apakah hasil pilot bertahan untuk kelompok pengguna lain.'],fix:['Perbaiki sebelum perluasan','Skor rata-rata tidak menutup kendala akses mayor. Perbaiki kompatibilitas, lalu uji ulang dengan pengguna pembaca layar.'],hold:['Tunda peluncuran','Jadwal salah merusak tujuan inti. Tetapkan pemilik data, prosedur verifikasi, dan ambang lulus sebelum uji ulang.']}[v])]
+ demo(1,'Pengantar Digitalisasi dan Smart Tourism','Kelola jadwal destinasi dan lihat informasi yang diterima pengunjung.',[
+  select('Kanal publikasi',['PDF statis','Portal destinasi']),
+  select('Status verifikasi',['Terverifikasi petugas','Menunggu verifikasi'])
+ ],([channel,verified])=>['Pratinjau informasi pengunjung',[
+  ['Kanal aktif',channel],['Jam yang ditampilkan',verified==='Terverifikasi petugas'?'08.00–16.00':'Jam terbaru belum tersedia'],
+  ['Catatan layanan',verified==='Terverifikasi petugas'?(channel==='PDF statis'?'Verifikasi pukul 08.00 · PDF harus diterbitkan ulang setelah perubahan':'Verifikasi pukul 08.00 · diperbarui oleh petugas'):'Konfirmasi ke loket sebelum berangkat']
+ ]]),
+ demo(2,'Ekosistem Smart Tourism dan Smart Destination','Perbarui status jalur dan lihat bagaimana informasi diteruskan ke mitra destinasi.',[
+  select('Status jalur',['Terbuka','Ditutup karena hujan']),
+  select('Distribusi status',['Sumber bersama','Hanya aplikasi destinasi'])
+ ],([status,distribution])=>['Status lintas kanal',[
+  ['Aplikasi destinasi',status],['Operator angkutan',distribution==='Sumber bersama'?status:'Belum tersinkron'],
+  ['Pemandu',distribution==='Sumber bersama'?status:'Belum tersinkron'],['Papan informasi',distribution==='Sumber bersama'?status:'Memerlukan pembaruan manual']
+ ]]),
+ demo(3,'Platform Digital dalam Pariwisata','Bandingkan penerimaan pada harga paket Rp200.000. Angka setelah biaya kanal bukan laba.',[
+  range('Pesanan dari platform',0,30,12),range('Pesanan langsung',0,30,10)
+ ],([platform,direct])=>['Perbandingan penerimaan',[
+  ['Platform · komisi 15%',rupiah(platform*170000)],['Langsung · biaya 2%',rupiah(direct*196000)],
+  ['Total setelah biaya kanal',rupiah(platform*170000+direct*196000)]
+ ]]),
+ demo(4,'Big Data dan Tourism Analytics','Pantau antrean Sabtu dari empat catatan sintetis. Filter hari festival untuk membandingkan statistik.',[
+  select('Cakupan hari',['Semua Sabtu','Sabtu tanpa festival','Hari festival'])
+ ],([filter])=>{const data=filter==='Semua Sabtu'?[28,30,32,70]:filter==='Sabtu tanpa festival'?[28,30,32]:[70];const i=Math.floor(data.length/2);const median=data.length%2?data[i]:(data[i-1]+data[i])/2;return ['Ringkasan antrean',[
+  ['Observasi',data.join(', ')+' orang'],['Rata-rata',(data.reduce((a,b)=>a+b,0)/data.length).toLocaleString('id-ID')+' orang'],['Median',median+' orang']
+ ]];}),
+ demo(5,'IoT dan Infrastruktur Smart Tourism','Pantau sensor pejalan kaki saat jaringan tersedia atau terputus.',[
+  select('Koneksi sensor',['Terhubung','Terputus']),range('Hitungan manual cadangan',0,200,132,' orang')
+ ],([signal,manual])=>['Dasbor kepadatan jalur',[
+  ['Status jaringan',signal],['Tampilan kepadatan',signal==='Terhubung'?'120 orang · sensor pukul 11.00':manual+' orang · hitungan manual'],
+  ['Hitungan manual cadangan',manual+' orang'],['Pembacaan sensor',signal==='Terhubung'?'Aktif':'Pembacaan terakhir: 120 orang · pukul 09.00']
+ ]]),
+ demo(6,'Transformasi Digital dalam Bisnis Pariwisata','Atur proses reservasi akomodasi dengan 10 kamar. Bandingkan risiko saat kanal memakai inventaris yang sama atau terpisah.',[
+  select('Model inventaris',['Tersinkron','Terpisah']),range('Permintaan reservasi situs',0,10,6),range('Permintaan resepsionis',0,10,6)
+ ],([inventory,website,desk])=>{const total=website+desk,excess=Math.max(0,total-10);return ['Dasbor reservasi',[
+  ['Total permintaan',total+' reservasi'],['Terkonfirmasi',String(inventory==='Tersinkron'?Math.min(10,total):total)],['Kamar tersedia',String(Math.max(0,10-total))],
+  [inventory==='Tersinkron'?'Masuk daftar tunggu':'Potensi pemesanan ganda',String(excess)]
+ ]];}),
+ demo(7,'Artificial Intelligence dalam Pariwisata','Lihat pratinjau layanan chatbot yang memakai data destinasi yang sudah diverifikasi.',[
+  select('Topik layanan',['Aksesibilitas jalur','Jam buka','Reservasi']),select('Kanal layanan',['Chat situs','Meja informasi'])
+ ],([topic,channel])=>['Pratinjau layanan',[
+  ['Kanal',channel],['Topik',topic],['Pesan',({
+   'Aksesibilitas jalur':'Jalur A tanpa tangga. Kondisi Jalur B belum diverifikasi; hubungi petugas.',
+   'Jam buka':'Loket buka 08.00–16.00 berdasarkan jadwal yang diperbarui hari ini.',
+   'Reservasi':'Periksa slot di portal reservasi. Petugas dapat membantu bila tidak mengakses portal.'
+  })[topic]],
+  ['Tindak lanjut',channel==='Chat situs'?'Tampilkan opsi alih ke petugas':'Petugas membantu konfirmasi langsung']
+ ]]),
+ demo(9,'Benchmark destinasi','Bandingkan kesiapan dua destinasi sintetis dengan mengubah bobot aksesibilitas. Bobot koneksi menyesuaikan otomatis.',[
+  range('Bobot aksesibilitas',0,100,50,'%')
+ ],([access])=>{const connection=100-access;const scoreA=(93*connection+43*access)/100;const scoreB=(60*connection+80*access)/100;return ['Peringkat destinasi',[
+  ['Bobot koneksi',connection+'%'],['Destinasi A · koneksi 93, aksesibilitas 43',scoreA.toLocaleString('id-ID')+' / 100'],
+  ['Destinasi B · koneksi 60, aksesibilitas 80',scoreB.toLocaleString('id-ID')+' / 100'],['Posisi teratas',scoreA===scoreB?'Skor sama':scoreA>scoreB?'Destinasi A':'Destinasi B']
+ ]];}),
+ demo(10,'Pengalaman AR dan VR','Pratinjau layanan museum untuk pengunjung di lokasi atau jarak jauh, dengan alternatif ketika perangkat terbatas.',[
+  select('Kanal kunjungan',['Di lokasi','Jarak jauh']),select('Perangkat',['Mendukung pengalaman imersif','Perangkat atau koneksi terbatas'])
+ ],([visit,device])=>['Pratinjau pengalaman museum',[
+  ['Mode kunjungan',visit],['Media yang dikirim',device==='Perangkat atau koneksi terbatas'?'Foto dengan keterangan teks':visit==='Di lokasi'?'AR berbasis penanda':'Tur virtual 360°'],
+  ['Aksi pengunjung',device==='Perangkat atau koneksi terbatas'?'Baca konteks artefak':'Jelajahi artefak dan buka konteks sejarah']
+ ]]),
+ demo(11,'Privasi dan inklusivitas','Lihat data yang tampil pada dasbor dan jalur bantuan ketika pengaturan pengunjung berubah.',[
+  select('Detail data',['Agregat per jam','Jejak perangkat · mode audit simulasi']),
+  select('Akses layanan',['Ponsel dan loket','Ponsel saja'])
+ ],([detail,access])=>['Pratinjau dasbor dan akses',[
+  ['Data yang tampil',detail==='Agregat per jam'?'09.00–10.00: 42 kunjungan':'Contoh jejak sintetis: perangkat A → zona 1 → zona 2'],
+  ['Paparan data',detail==='Agregat per jam'?'Tanpa identitas atau jejak individu':'Lintasan individual terlihat; tidak diperlukan untuk menjadwalkan kunjungan'],
+  ['Bantuan pengunjung',access==='Ponsel dan loket'?'Informasi di ponsel dan bantuan petugas':'Layanan lewat kanal digital saja']
+ ]]),
+ demo(12,'Identifikasi masalah dan kebutuhan','Filter catatan satu observasi untuk menelusuri kebutuhan pengguna. Hitungan bukan prevalensi populasi.',[
+  select('Hambatan yang ditinjau',['Perubahan jam buka','Jalur tanpa tangga','Peta gagal dimuat'])
+ ],([issue])=>['Catatan observasi',({
+  'Perubahan jam buka':[['Kejadian tercatat','18'],['Kebutuhan','Informasi jam mutakhir sebelum berangkat'],['Bukti lanjutan','Catatan perubahan jadwal dan wawancara pengelola']],
+  'Jalur tanpa tangga':[['Kejadian tercatat','11'],['Kebutuhan','Petunjuk jalur tanpa tangga'],['Bukti lanjutan','Observasi lintasan bersama pengguna mobilitas terbatas']],
+  'Peta gagal dimuat':[['Kejadian tercatat','9'],['Kebutuhan','Petunjuk yang tetap tersedia saat sinyal lemah'],['Bukti lanjutan','Uji peta ringan dan papan arah']]
+ })[issue]]),
+ demo(13,'Perancangan solusi','Rancang pratinjau rilis layanan dengan kapasitas tim dua minggu.',[
+  select('Paket fitur',['Jadwal tervalidasi','Peta 3D dan akun anggota']),
+  select('Penanggung jawab jadwal',['Ada petugas','Belum ditetapkan'])
+ ],([feature,owner])=>['Pratinjau ruang lingkup rilis',[
+  ['Fitur utama',feature],['Alur pengunjung',feature==='Jadwal tervalidasi'?'Buka jadwal dan lihat perubahan terbaru':'Lihat peta 3D atau buka akun'],
+  ['Alur operasional',owner==='Ada petugas'?'Petugas memverifikasi dan memperbarui jam':'Perubahan jadwal belum punya penanggung jawab'],
+  ['Pengujian awal',feature==='Jadwal tervalidasi'?'Uji kesesuaian jam yang ditampilkan dengan catatan loket':'Uji navigasi peta dan akses masuk']
+ ]]),
+ demo(14,'Prototipe dan arsitektur','Ubah kondisi server untuk melihat informasi yang diterima pengunjung ketika sumber data tidak tersedia.',[
+  select('Kondisi jaringan',['Server tersedia','Jaringan putus · cache dua hari','Jaringan putus · tanpa cache'])
+ ],([network])=>['Pratinjau informasi pengunjung',({
+  'Server tersedia':[['Jam buka','08.00–16.00'],['Sinkronisasi','Diperbarui hari ini'],['Sumber','Petugas → sumber jadwal → antarmuka']],
+  'Jaringan putus · cache dua hari':[['Jam yang terakhir tersimpan','08.00–16.00'],['Sinkronisasi','Tersimpan dua hari lalu'],['Pesan','Jam mungkin berubah. Konfirmasi ke loket.']],
+  'Jaringan putus · tanpa cache':[['Jam buka','Belum tersedia'],['Sinkronisasi','Tidak ada data lokal'],['Pesan','Hubungi loket atau buka kembali setelah koneksi pulih.']]
+ })[network]]),
+ demo(15,'Evaluasi dan implementasi','Atur hasil pilot dan lihat status kesiapan rilis. Ambang 90% merupakan contoh, bukan standar resmi.',[
+  range('Penyelesaian tugas',0,100,92,'%'),select('Temuan berisiko',['Tidak ada kendala mayor','Jalur pembaca layar gagal','Data jadwal salah'])
+ ],([score,issue])=>['Panel kesiapan rilis',[
+  ['Penyelesaian',score+'%'],['Temuan',issue],['Status rilis',issue==='Data jadwal salah'?'Tunda peluncuran':issue!=='Tidak ada kendala mayor'||score<90?'Perbaiki dan uji ulang':'Perluas bertahap']
+ ]])
 ];
-const earlyModules=[
- ['Pengantar Digitalisasi dan Smart Tourism','Pengelola destinasi fiktif memindahkan jadwal dari papan ke PDF, tetapi jadwal sering tidak mutakhir.','Langkah berikutnya',[['Unggah PDF dengan format lebih menarik','pdf'],['Tetapkan penanggung jawab pembaruan dan tampilkan waktu verifikasi','workflow']],v=>v==='pdf'?['Format berubah, proses belum','PDF membuat jadwal lebih mudah dibagikan, tetapi tidak membuat isinya lebih mutakhir. Cari penyebab perubahan tidak sampai ke kanal wisatawan.']:['Proses layanan berubah','Penanggung jawab memverifikasi perubahan dan wisatawan dapat menilai kemutakhiran informasi. Uji waktu dari perubahan jadwal sampai informasi tampil.']],
- ['Ekosistem Smart Tourism dan Smart Destination','Hujan membuat jalur wisata fiktif ditutup. Informasi perlu sampai ke pengunjung, operator angkutan, dan pemandu.','Model koordinasi yang dipilih',[['Pengelola memperbarui aplikasi wisata saja','app'],['Satu sumber status dengan peran mitra dan papan informasi','shared']],v=>v==='app'?['Jangkauan terbatas','Pengunjung tanpa aplikasi dan mitra layanan berisiko melihat status berbeda. Kecepatan satu kanal belum menjamin koordinasi destinasi.']:['Koordinasi lintas pelaku','Petugas jalur mengonfirmasi status; operator dan pemandu memakai sumber yang sama; papan membantu pengunjung tanpa ponsel. Uji ketepatan informasi di tiap kanal.']],
- ['Platform Digital dalam Pariwisata','Tur fiktif bernilai Rp200.000 per pesanan. Satu hari terjual 12 lewat platform (komisi 15%) atau 10 lewat kanal langsung (biaya pembayaran 2%). Biaya lainnya belum dihitung.','Kanal yang diuji',[['Platform perantara','platform'],['Kanal langsung','direct']],v=>v==='platform'?['Penerimaan setelah komisi: Rp2.040.000','12 × Rp200.000 × 85%. Platform membawa lebih banyak pesanan pada skenario ini, tetapi periksa ketergantungan pada aturan dan perubahan komisi.']:['Penerimaan setelah biaya: Rp1.960.000','10 × Rp200.000 × 98%. Biaya per transaksi lebih kecil; penyedia tetap perlu menanggung biaya promosi dan pengelolaan kanal. Penerimaan ini bukan laba.']],
- ['Big Data dan Tourism Analytics','Loket wisata fiktif mencatat antrean puncak pukul 10.00 selama empat Sabtu: 28, 30, 32, dan 70 orang. Hari dengan 70 orang bertepatan dengan festival.','Ringkasan untuk merencanakan Sabtu biasa',[['Rata-rata empat Sabtu: 40 orang','mean'],['Median empat Sabtu: 31 orang; festival dianalisis terpisah','median']],v=>v==='mean'?['Rata-rata terangkat oleh hari festival','(28 + 30 + 32 + 70) ÷ 4 = 40. Rata-rata masuk akal untuk keempat hari bersama, tetapi dapat melebihkan antrean Sabtu biasa.']:['Median memberi gambaran lebih stabil','Nilai tengah: (30 + 32) ÷ 2 = 31. Siapkan rencana terpisah untuk festival dan tambahkan observasi sebelum menentukan kapasitas.']],
- ['IoT dan Infrastruktur Smart Tourism','Sensor penghitung pejalan kaki di destinasi fiktif mengirim angka 120 orang pukul 09.00. Pukul 11.00 jaringan masih terputus dan tidak ada pembacaan baru.','Apa yang ditampilkan pada dasbor?',[['Tampilkan 120 sebagai kondisi saat ini','stale'],['Tampilkan 120 sebagai pembacaan terakhir, disertai waktu dan status jaringan','status']],v=>v==='stale'?['Angka lama dapat menyesatkan','Wisatawan dan petugas mungkin mengira kepadatan 120 orang masih berlaku. Jika data tidak segar, jangan gunakan angka lama sebagai dasar keputusan otomatis.']:['Pengguna dapat menilai kesegaran data','Tampilkan “09.00 · pembacaan terakhir · jaringan terputus”. Gunakan hitungan manual sebagai cadangan dan uji apakah pembacaan kembali ketika jaringan pulih.']],
- ['Transformasi Digital dalam Bisnis Pariwisata','Akomodasi fiktif mengalami empat pemesanan ganda dalam satu minggu karena situs dan resepsionis memakai daftar kamar yang berbeda.','Prioritas perbaikan',[['Ubah tampilan situs tanpa menyatukan data','visual'],['Satukan inventaris kamar dan atur alur konfirmasi','inventory']],v=>v==='visual'?['Promosi berubah, hambatan tetap','Tampilan baru tidak menyinkronkan ketersediaan. Ukur pemesanan ganda agar perubahan dinilai berdasarkan tujuan layanan, bukan penampilan saja.']:['Perubahan menyasar proses utama','Situs dan resepsionis merujuk pada inventaris yang sama. Uji pemesanan bersamaan dan pantau jumlah pemesanan ganda serta waktu konfirmasi.']],
- ['Artificial Intelligence dalam Pariwisata','Chatbot destinasi fiktif menjawab bahwa seluruh jalur bisa dilalui kursi roda, tetapi sumber pengelola belum memuat kondisi dua jalur.','Respons yang diteruskan kepada wisatawan',[['Teruskan jawaban lengkap dari chatbot','send'],['Sebutkan jalur terverifikasi, tandai sisanya, dan arahkan ke petugas','verify']],v=>v==='send'?['Jawaban fasih belum tentu akurat','Klaim aksesibilitas tanpa sumber dapat mengganggu perjalanan. Jangan menyimpulkan kondisi dari kemampuan chatbot menyusun kalimat.']:['Ketidakpastian disampaikan dengan jelas','Cantumkan hanya informasi yang verifikasinya tersedia. Tawarkan konfirmasi manusia untuk sisanya dan uji chatbot memakai contoh pertanyaan dengan sumber mutakhir.']]
-];
-const nav=document.querySelector('#nav'), main=document.querySelector('#module');
-const entries=[...earlyModules.map((module,i)=>[i+1,module]),...modules.map((module,i)=>[i+9,module])];
+
+const esc=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const key=n=>'p'+String(n).padStart(2,'0');
-nav.innerHTML=entries.map(([n])=>'<a href="#'+key(n)+'">Pertemuan '+n+'</a>').join('');
-function render(){const found=entries.findIndex(([n])=>'#'+key(n)===location.hash);const i=found<0?earlyModules.length:found;const [n,[title,scenario,question,options,decide,extra]]=entries[i];
- [...nav.querySelectorAll('a')].forEach((a,j)=>j===i?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
- main.innerHTML=`<div class="tag">PERTEMUAN ${n} / SIMULASI</div><h2>${title}</h2><p>${scenario}</p>${extra||''}<form><fieldset><legend>${question}</legend>${options.map(([label,value])=>`<label><input required type="radio" name="choice" value="${value}"> ${label}</label>`).join('')}</fieldset><button>Uji pilihan</button><button type="reset">Ulangi</button></form><div id="result" role="status" aria-live="polite"></div>`;
- const form=main.querySelector('form'),out=main.querySelector('#result');
- form.addEventListener('submit',e=>{e.preventDefault();const [head,body]=decide(new FormData(form).get('choice'));out.innerHTML=`<strong>${head}</strong><div>${body}</div>`;});
- form.addEventListener('reset',()=>{out.textContent='';});
+function renderControl(c,i){
+ const id='control-'+i;
+ if(c.options)return `<label for="${id}">${esc(c.label)}</label><select id="${id}">${c.options.map(option=>`<option>${esc(option)}</option>`).join('')}</select>`;
+ return `<label for="${id}">${esc(c.label)} <output for="${id}" id="${id}-value">${c.initial}${esc(c.unit)}</output></label><input type="range" id="${id}" min="${c.min}" max="${c.max}" value="${c.initial}">`;
 }
-addEventListener('hashchange',()=>{if(/^#p\d\d$/.test(location.hash)){render();document.querySelector('#panel').focus({preventScroll:true});}});
-render();
+function boot(){
+ const nav=document.querySelector('#nav'),main=document.querySelector('#module');
+ nav.innerHTML=modules.map(({n})=>`<a href="#${key(n)}">Pertemuan ${n}</a>`).join('');
+ function render(){
+  const m=modules.find(({n})=>location.hash==='#'+key(n))??modules.find(({n})=>n===9);
+  [...nav.querySelectorAll('a')].forEach(a=>a.getAttribute('href')==='#'+key(m.n)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  main.innerHTML=`<div class="tag">PERTEMUAN ${m.n} / SIMULASI</div><h2>${esc(m.title)}</h2><p>${esc(m.description)}</p><div class="demo-grid"><form aria-label="Pengaturan simulasi"><div class="control-stack">${m.controls.map((c,i)=>`<div class="control">${renderControl(c,i)}</div>`).join('')}</div><button type="reset">Atur ulang</button></form><div id="result" role="status" aria-live="polite" aria-atomic="true"></div></div>`;
+  const form=main.querySelector('form'),result=main.querySelector('#result');
+  function update(){
+   const values=m.controls.map((c,i)=>{
+    const input=form.querySelector('#control-'+i);
+    if(c.options)return input.value;
+    form.querySelector('#control-'+i+'-value').textContent=input.value+c.unit;
+    return Number(input.value);
+   });
+   const [heading,rows]=m.preview(values);
+   result.innerHTML=`<h3>${esc(heading)}</h3><dl>${rows.map(([label,value])=>`<div><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`).join('')}</dl>`;
+  }
+  form.addEventListener('submit',event=>event.preventDefault());
+  form.addEventListener('input',update);
+  form.addEventListener('change',update);
+  form.addEventListener('reset',()=>requestAnimationFrame(update));
+  update();
+ }
+ addEventListener('hashchange',()=>{if(/^#p\d\d$/.test(location.hash)){render();document.querySelector('#panel').focus({preventScroll:true});}});
+ render();
+}
+if(typeof document!=='undefined')boot();
