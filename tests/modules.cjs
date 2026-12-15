@@ -1,0 +1,6 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const form={callbacks:{},addEventListener(event,cb){this.callbacks[event]=cb}},out={innerHTML:'',textContent:''},main={innerHTML:'',querySelector:s=>s==='form'?form:out},nav={innerHTML:'',children:Array.from({length:7},()=>({setAttribute(){},removeAttribute(){}}))};
+let choice;const loc={hash:'#p09'};const ctx={document:{querySelector:s=>s==='#nav'?nav:s==='#module'?main:{focus(){}}},location:loc,addEventListener(){},FormData:class {get(){return choice;}}};vm.createContext(ctx);vm.runInContext(fs.readFileSync('app.js','utf8'),ctx);
+let count=0;
+for(let p=9;p<=15;p++){loc.hash='#p'+String(p).padStart(2,'0');vm.runInContext('render()',ctx);assert.match(main.innerHTML,new RegExp('PERTEMUAN '+p));let choices=[...main.innerHTML.matchAll(/name="choice" value="([^"]+)"/g)].map(m=>m[1]);assert(choices.length>=2);const results=[];for(choice of choices){form.callbacks.submit({preventDefault(){}});assert.match(out.innerHTML,/<strong>.+<\/strong>/);results.push(out.innerHTML);count++;}assert.equal(new Set(results).size,choices.length);form.callbacks.reset();assert.equal(out.textContent,'');}
+assert.equal(count,17);console.log('7 deep links, 17 decision branches and reset pass.');
