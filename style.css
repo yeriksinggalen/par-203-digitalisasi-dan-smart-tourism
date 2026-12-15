@@ -20,3 +20,17 @@ aside{margin-top:1.4rem;background:#e6efea;border-radius:1rem;padding:1.2rem}asi
 #result dd{margin:0;overflow-wrap:anywhere}
 select:focus-visible{outline:3px solid #386eeb;outline-offset:2px}
 @media(max-width:640px){.demo-grid{grid-template-columns:minmax(0,1fr)}}
+#result .status{display:inline-grid;place-items:center;vertical-align:middle;width:1.2rem;height:1.2rem;margin-right:.4rem;border-radius:50%;font-size:.85rem;font-weight:800;line-height:1}
+.status-ok{background:#dbece3;color:#20573a}.status-warning{background:#f6e5c1;color:#734409}.status-stop{background:#fae1df;color:#852d27}
+#result .bar-track{display:block;overflow:hidden;height:.45rem;margin-top:.3rem;border-radius:1rem;background:#e6d8ca}
+#result .bar-fill{display:block;height:100%;border-radius:inherit;background:#a4471f;transform:scaleX(var(--bar-to));transform-origin:left center}
+#result .changed{animation:result-change .65s ease-out}
+#result .changed .bar-fill{animation:bar-change .4s ease-out}
+@keyframes result-change{from{background:#efdaaf}to{background:transparent}}
+@keyframes bar-change{from{transform:scaleX(var(--bar-from))}to{transform:scaleX(var(--bar-to))}}
+@media(prefers-reduced-motion:reduce){#result .changed,#result .changed .bar-fill{animation:none}}
+.reading-guide{margin-top:1rem;border:1px solid #d6e3d9;border-radius:.7rem;background:#f5f8f6}
+.reading-guide summary{cursor:pointer;padding:.65rem .85rem;font-weight:750}
+.reading-guide summary:focus-visible{outline:3px solid #386eeb;outline-offset:2px;border-radius:.5rem}
+.reading-guide div{padding:0 .85rem .6rem;color:#36564a;font-size:.95rem}
+.reading-guide p{margin:.15rem 0 .45rem}
