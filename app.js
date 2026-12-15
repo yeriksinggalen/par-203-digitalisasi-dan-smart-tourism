@@ -23,7 +23,7 @@ const earlyModules=[
 const nav=document.querySelector('#nav'), main=document.querySelector('#module');
 const entries=[...earlyModules.map((module,i)=>[i+1,module]),...modules.map((module,i)=>[i+9,module])];
 const key=n=>'p'+String(n).padStart(2,'0');
-nav.innerHTML=entries.map(([n])=>(n===9?'<span class="exam">Pertemuan 8 · UTS (tanpa simulasi)</span>':'')+'<a href="#'+key(n)+'">Pertemuan '+n+'</a>').join('');
+nav.innerHTML=entries.map(([n])=>'<a href="#'+key(n)+'">Pertemuan '+n+'</a>').join('');
 function render(){const found=entries.findIndex(([n])=>'#'+key(n)===location.hash);const i=found<0?earlyModules.length:found;const [n,[title,scenario,question,options,decide,extra]]=entries[i];
  [...nav.querySelectorAll('a')].forEach((a,j)=>j===i?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
  main.innerHTML=`<div class="tag">PERTEMUAN ${n} / SIMULASI</div><h2>${title}</h2><p>${scenario}</p>${extra||''}<form><fieldset><legend>${question}</legend>${options.map(([label,value])=>`<label><input required type="radio" name="choice" value="${value}"> ${label}</label>`).join('')}</fieldset><button>Uji pilihan</button><button type="reset">Ulangi</button></form><div id="result" role="status" aria-live="polite"></div>`;

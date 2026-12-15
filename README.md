@@ -1,6 +1,6 @@
 # PAR 203 · Digitalisasi dan Smart Tourism
 
-Laboratorium pembelajaran bagi Pertemuan 1–7 dan 9–15. Pertemuan 8 adalah UTS dan tidak memiliki simulasi. Tidak memakai akun, server aplikasi, penyimpanan peramban, atau data pengunjung sungguhan.
+Laboratorium pembelajaran bagi Pertemuan 1–7 dan 9–15. Tidak memakai akun, server aplikasi, penyimpanan peramban, atau data pengunjung sungguhan.
 
 | Pertemuan | Tautan | Fokus |
 |---|---|---|
